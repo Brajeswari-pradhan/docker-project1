@@ -1,0 +1,58 @@
+# version: "3.9"
+
+# services:
+#   backend:
+#     build: ./backend
+#     ports:
+#       - "8080:8080"
+#     depends_on:
+#       - db
+
+#   frontend:
+#     image: nginx:alpine
+#     ports:
+#       - "3000:80"
+
+#   db:
+#     image: postgres:15
+#     environment:
+#       POSTGRES_DB: mydb
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: postgres
+#     ports:
+#       - "5432:5432"
+
+
+#--------------------------------------------new 1---------------------------------------------------------
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: mydb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/mydb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: password
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
